@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using TerrariaApi.Server;
 using TShockAPI;
@@ -30,9 +31,10 @@ namespace EyePatternPlugin
 
         private readonly Dictionary<int, BossSummonState> _bossStates = new Dictionary<int, BossSummonState>();
         private readonly HashSet<int> _managedCloneIds = new HashSet<int>();
+        private readonly IEntitySource _source = new EntitySource_Misc("EyeCloneLaserPlugin");
 
         public override string Name => "EyeCloneLaserPlugin";
-        public override Version Version => new Version(1, 0, 1);
+        public override Version Version => new Version(1, 0, 2);
         public override string Author => "Shokuya";
         public override string Description => "เสกร่างโคลน Eye of Cthulhu ล้อมผู้เล่นและยิงลำแสงแบบ Sans";
 
@@ -120,7 +122,7 @@ namespace EyePatternPlugin
             foreach (Vector2 offset in offsets)
             {
                 Vector2 spawnPos = target.Center + offset;
-                int cloneIdx = NPC.NewNPC(NPC.GetNoneSource(), (int)spawnPos.X, (int)spawnPos.Y, NPCID.EyeofCthulhu);
+                int cloneIdx = NPC.NewNPC(_source, (int)spawnPos.X, (int)spawnPos.Y, NPCID.EyeofCthulhu);
 
                 if (cloneIdx >= 0 && cloneIdx < Main.maxNPCs)
                 {
@@ -256,7 +258,7 @@ namespace EyePatternPlugin
         private int SpawnProjectile(Vector2 pos, Vector2 velocity, int type, int damage, float ai0, float ai1)
         {
             int projId = Projectile.NewProjectile(
-                NPC.GetNoneSource(),
+                _source,
                 pos,
                 velocity,
                 type,
