@@ -32,7 +32,7 @@ namespace EyePatternPlugin
         private readonly HashSet<int> _managedCloneIds = new HashSet<int>();
 
         public override string Name => "EyeCloneLaserPlugin";
-        public override string Version => "1.0.1";
+        public override Version Version => new Version(1, 0, 1);
         public override string Author => "Shokuya";
         public override string Description => "เสกร่างโคลน Eye of Cthulhu ล้อมผู้เล่นและยิงลำแสงแบบ Sans";
 
@@ -87,7 +87,7 @@ namespace EyePatternPlugin
                 if (!state.IsCloneAttackActive)
                 {
                     state.CooldownTimer++;
-                    if (state.CooldownTimer >= 420) // ทุก 7 วินาที
+                    if (state.CooldownTimer >= 420)
                     {
                         state.CooldownTimer = 0;
                         StartCloneLaserAttack(state, target);
@@ -149,7 +149,6 @@ namespace EyePatternPlugin
         {
             state.AttackTimer++;
 
-            // ช่วงที่ 1 (0 - 90 ticks): ลอยตามตำแหน่งและเล็งเป้า
             if (state.AttackTimer <= 90)
             {
                 if (state.AttackTimer <= 65)
@@ -168,7 +167,7 @@ namespace EyePatternPlugin
                     Vector2 dir = state.LockedCenter - clone.Center;
                     unit.LockedAngle = (float)Math.Atan2(dir.Y, dir.X);
                     clone.rotation = unit.LockedAngle - MathHelper.PiOver2;
-                    clone.ai[1] = unit.LockedAngle; // ป้อนมุมให้ PhantasmalDeathray อ่านค่าได้ตรง
+                    clone.ai[1] = unit.LockedAngle;
 
                     if (state.AttackTimer % 15 == 0)
                     {
@@ -179,7 +178,6 @@ namespace EyePatternPlugin
                     NetMessage.SendData((int)PacketTypes.NpcUpdate, -1, -1, null, unit.NpcIndex);
                 }
             }
-            // จังหวะยิง (Tick ที่ 91)
             else if (state.AttackTimer == 91)
             {
                 foreach (var unit in state.Clones)
@@ -203,7 +201,6 @@ namespace EyePatternPlugin
                     );
                 }
             }
-            // ช่วงที่ 2 (92 - 195 ticks): ยิงลำแสงค้างไว้
             else if (state.AttackTimer <= 195)
             {
                 foreach (var unit in state.Clones)
@@ -213,11 +210,10 @@ namespace EyePatternPlugin
 
                     clone.velocity = Vector2.Zero;
                     clone.rotation = unit.LockedAngle - MathHelper.PiOver2;
-                    clone.ai[1] = unit.LockedAngle; // คงมุมไว้ตลอดเวลาที่ยิง
+                    clone.ai[1] = unit.LockedAngle;
                     NetMessage.SendData((int)PacketTypes.NpcUpdate, -1, -1, null, unit.NpcIndex);
                 }
             }
-            // จบท่า
             else
             {
                 CleanupClones(state);
